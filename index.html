@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>도연이네 게시판</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2933;
+      --muted: #6b7280;
+      --line: #dde3ea;
+      --paper: #ffffff;
+      --page: #f5f7fa;
+      --accent: #1f7a8c;
+      --accent-strong: #155e75;
+      --soft: #e7f4f6;
+      --warn: #b7791f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(31, 122, 140, 0.12), rgba(245, 247, 250, 0) 280px),
+        var(--page);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 44px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .source {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--accent-strong);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(31, 122, 140, 0.16);
+    }
+
+    .clear {
+      height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board,
+    .detail {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 18px 38px rgba(31, 41, 51, 0.08);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f9fbfc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    tbody tr:hover,
+    tbody tr.is-active {
+      background: var(--soft);
+    }
+
+    .col-no {
+      width: 74px;
+      color: var(--muted);
+    }
+
+    .col-title {
+      width: auto;
+      font-weight: 700;
+    }
+
+    .col-date {
+      width: 142px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .empty {
+      display: none;
+      padding: 26px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .detail {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+
+    .detail-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .detail-title {
+      margin: 0 0 16px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .detail-body {
+      min-height: 140px;
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f2f5f7;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    mark {
+      border-radius: 4px;
+      background: #fff1b8;
+      color: inherit;
+      padding: 0 2px;
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 22px, 1080px);
+        padding-top: 24px;
+      }
+
+      header,
+      .toolbar,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: start;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .board,
+      .detail {
+        width: 100%;
+      }
+
+      .detail {
+        position: static;
+      }
+
+      .col-date {
+        display: none;
+      }
+
+      th,
+      td {
+        padding: 13px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>도연이네 게시판</h1>
+        <div class="source">원본 파일: 도연이네.txt</div>
+      </div>
+      <div class="counter" aria-live="polite"><span id="count">3</span>개 게시글</div>
+    </header>
+
+    <div class="toolbar">
+      <input id="search" class="search" type="search" placeholder="게시글 검색" autocomplete="off">
+      <button id="clear" class="clear" type="button">초기화</button>
+    </div>
+
+    <main>
+      <section class="board" aria-label="게시글 목록">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-no">번호</th>
+              <th class="col-title">제목</th>
+              <th class="col-date">등록일</th>
+            </tr>
+          </thead>
+          <tbody id="post-list"></tbody>
+        </table>
+        <div id="empty" class="empty">검색 결과가 없습니다.</div>
+      </section>
+
+      <aside class="detail" aria-label="게시글 내용">
+        <p class="detail-label">선택한 게시글</p>
+        <h2 id="detail-title" class="detail-title"></h2>
+        <p id="detail-body" class="detail-body"></p>
+        <div class="meta">
+          <span id="detail-number" class="tag"></span>
+          <span class="tag">UTF-8</span>
+          <span class="tag">텍스트 파일</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const posts = [
+      { id: 1, title: "도연", body: "도연", date: "2026-06-14" },
+      { id: 2, title: "혜정", body: "혜정", date: "2026-06-14" },
+      { id: 3, title: "종우", body: "종우", date: "2026-06-14" }
+    ];
+
+    const list = document.querySelector("#post-list");
+    const empty = document.querySelector("#empty");
+    const count = document.querySelector("#count");
+    const search = document.querySelector("#search");
+    const clear = document.querySelector("#clear");
+    const detailTitle = document.querySelector("#detail-title");
+    const detailBody = document.querySelector("#detail-body");
+    const detailNumber = document.querySelector("#detail-number");
+    let activeId = posts[0].id;
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function highlight(value, query) {
+      if (!query) return escapeHtml(value);
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return escapeHtml(value).replace(new RegExp(escaped, "gi"), (match) => `<mark>${match}</mark>`);
+    }
+
+    function selectPost(id) {
+      const post = posts.find((item) => item.id === id) || posts[0];
+      activeId = post.id;
+      detailTitle.textContent = post.title;
+      detailBody.textContent = post.body;
+      detailNumber.textContent = `${post.id}번 게시글`;
+      document.querySelectorAll("tbody tr").forEach((row) => {
+        row.classList.toggle("is-active", Number(row.dataset.id) === activeId);
+      });
+    }
+
+    function render() {
+      const query = search.value.trim();
+      const filtered = posts.filter((post) => `${post.title} ${post.body}`.includes(query));
+      count.textContent = filtered.length;
+      empty.style.display = filtered.length ? "none" : "block";
+      list.innerHTML = filtered.map((post) => `
+        <tr data-id="${post.id}" tabindex="0">
+          <td class="col-no">${post.id}</td>
+          <td class="col-title">${highlight(post.title, query)}</td>
+          <td class="col-date">${post.date}</td>
+        </tr>
+      `).join("");
+
+      list.querySelectorAll("tr").forEach((row) => {
+        row.addEventListener("click", () => selectPost(Number(row.dataset.id)));
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectPost(Number(row.dataset.id));
+          }
+        });
+      });
+
+      if (filtered.length && !filtered.some((post) => post.id === activeId)) {
+        activeId = filtered[0].id;
+      }
+      if (filtered.length) selectPost(activeId);
+    }
+
+    search.addEventListener("input", render);
+    clear.addEventListener("click", () => {
+      search.value = "";
+      search.focus();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
